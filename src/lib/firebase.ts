@@ -54,7 +54,7 @@ export const SERVICIOS_BASE: Servicio[] = [
   {
     id: 'srv_corte',
     nombre: 'Corte',
-    precio: 25000,
+    precio: 30000,
     duracion_minutos: 90,
     duracion_label: '75–90 min',
     descripcion: 'Corte completo personalizado, lavado y acabado con productos de alta fijación.',
@@ -64,7 +64,7 @@ export const SERVICIOS_BASE: Servicio[] = [
   {
     id: 'srv_corte_barba',
     nombre: 'Corte con barba',
-    precio: 35000,
+    precio: 40000,
     duracion_minutos: 90,
     duracion_label: '75–90 min',
     descripcion: 'Corte de cabello integral con toalla caliente, esculpido, alineación y tratamiento de barba.',
@@ -84,7 +84,7 @@ export const SERVICIOS_BASE: Servicio[] = [
   {
     id: 'srv_cejas',
     nombre: 'Cejas',
-    precio: 15000,
+    precio: 10000,
     duracion_minutos: 15,
     duracion_label: '15 min',
     descripcion: 'Diseño, recorte y perfilado milimétrico de cejas con navaja para un look pulido.',

@@ -116,7 +116,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
   const [manualDuracion, setManualDuracion] = useState('30'); // texto, para poder escribir libremente
   const [manualServicioId, setManualServicioId] = useState('srv_corte');
   const [manualServicioOtro, setManualServicioOtro] = useState('');
-  const [manualPrecio, setManualPrecio] = useState('25000');
+  const [manualPrecio, setManualPrecio] = useState('30000');
   const [manualNombre, setManualNombre] = useState('');
   const [manualTelefono, setManualTelefono] = useState('');
   const [manualNotas, setManualNotas] = useState('');

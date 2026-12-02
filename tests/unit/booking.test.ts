@@ -197,16 +197,23 @@ describe('Horario de cierre (BR-03 / TC-AV-12)', () => {
     ).rejects.toThrow(/horario de cierre/);
   });
 
-  // HALLAZGOS: la apertura y el domingo solo se controlan en la interfaz (selector de fechas/horas).
-  // createBookingTransaction no los valida y firestore.rules tampoco. Estas pruebas están marcadas como
-  // "fails" (defecto conocido): pasan en verde mientras el defecto exista y empezarán a fallar cuando se
-  // corrija, momento en que hay que quitar el ".fails".
-  it.fails('DEFECTO-01: debería rechazar una cita que empieza antes de la apertura (03:00)', async () => {
+  // DEFECTO-01 y DEFECTO-02 corregidos el 20-nov-2026: la lógica ahora valida apertura y domingo.
+  it('DEFECTO-01 (corregido): rechaza una cita que empieza antes de la apertura (03:00)', async () => {
     await expect(reservar({ hora_inicio: '03:00' })).rejects.toThrow();
   });
 
-  it.fails('DEFECTO-02: debería rechazar una cita en domingo (2026-11-15)', async () => {
+  it('DEFECTO-02 (corregido): rechaza una cita en domingo (2026-11-15)', async () => {
     await expect(reservar({ fecha: '2026-11-15' })).rejects.toThrow();
+  });
+
+  it('mensajes claros: apertura y domingo', async () => {
+    await expect(reservar({ hora_inicio: '09:00' })).rejects.toThrow(/apertura/);
+    await expect(reservar({ fecha: '2026-11-15' })).rejects.toThrow(/domingo/);
+  });
+
+  it('límites válidos: 10:00 (apertura exacta) y sábado se aceptan', async () => {
+    await expect(reservar({ hora_inicio: '10:00' })).resolves.toBeTruthy();
+    await expect(reservar({ fecha: '2026-11-14', hora_inicio: '10:00', cliente_telefono: '3000000009' })).resolves.toBeTruthy();
   });
 });
 

@@ -206,6 +206,17 @@ export async function createBookingTransaction(params: {
     throw new Error('La cita no puede terminar después del horario de cierre (8:00 p.m.).');
   }
 
+  if (startMinutes < OPENING_MINUTES) {
+    throw new Error('La cita no puede empezar antes del horario de apertura (10:00 a.m.).');
+  }
+
+  // Domingo cerrado. El día de la semana se calcula sobre la fecha ISO en UTC,
+  // para no depender de la zona horaria del navegador.
+  const [anioCita, mesCita, diaCita] = params.fecha.split('-').map(Number);
+  if (new Date(Date.UTC(anioCita, mesCita - 1, diaCita)).getUTCDay() === 0) {
+    throw new Error('La barbería no atiende los domingos.');
+  }
+
     // 4. Preparar el documento de la cita
     const nuevaCita: Cita = {
       id: token,

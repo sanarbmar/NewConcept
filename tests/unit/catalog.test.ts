@@ -12,10 +12,10 @@ describe('Servicios (sección 1.1 del plan)', () => {
 
   it('TC-UI-03: precios y duraciones que bloquean la agenda', () => {
     expect(SERVICIOS_BASE).toHaveLength(4);
-    expect(porId.srv_corte).toMatchObject({ nombre: 'Corte', precio: 25000, duracion_minutos: 90 });
-    expect(porId.srv_corte_barba).toMatchObject({ nombre: 'Corte con barba', precio: 35000, duracion_minutos: 90 });
+    expect(porId.srv_corte).toMatchObject({ nombre: 'Corte', precio: 30000, duracion_minutos: 90 });
+    expect(porId.srv_corte_barba).toMatchObject({ nombre: 'Corte con barba', precio: 40000, duracion_minutos: 90 });
     expect(porId.srv_marcada).toMatchObject({ nombre: 'Marcada', precio: 20000, duracion_minutos: 20 });
-    expect(porId.srv_cejas).toMatchObject({ nombre: 'Cejas', precio: 15000, duracion_minutos: 15 });
+    expect(porId.srv_cejas).toMatchObject({ nombre: 'Cejas', precio: 10000, duracion_minutos: 15 });
   });
 
   it('Ronda 18: Corte y Corte con barba bloquean 90 min (antes 60/75 y se cruzaban clientes)', () => {
