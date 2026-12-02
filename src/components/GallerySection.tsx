@@ -30,7 +30,7 @@ interface GalleryItem {
   id: string;
   title: string;
   category: 'Corte' | 'Corte con barba';
-  servicioId: string; // id del servicio en SERVICIOS_BASE, para "Agendar este Blow"
+  servicioId: string; // id del servicio en SERVICIOS_BASE, para "Agendar este Blowout"
   imageUrl: string;
   objectPosition: string; // encuadre de la foto dentro de la tarjeta (mantiene la cabeza a la vista)
   cliente?: GalleryClient; // si existe, la tarjeta se muestra como "cliente destacado"
@@ -42,58 +42,58 @@ interface GalleryItem {
 const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'blow-geezydee',
-    title: 'Blow',
+    title: 'Blowout',
     category: 'Corte con barba',
     servicioId: 'srv_corte_barba',
     imageUrl: 'galeria/blow-geezydee.jpg',
     objectPosition: 'center 28%',
     cliente: { name: 'GeezyDee', role: 'Artista del trap colombiano' },
-    resumen: 'El Blow que firmamos para uno de los artistas importantes del trap colombiano.',
+    resumen: 'El Blowout que firmamos para uno de los artistas importantes del trap colombiano.',
     historia: [
       'GeezyDee es uno de los artistas importantes del trap colombiano, y cuando alguien con su trayectoria se sienta en la silla de New Concept 24k, el estándar sube.',
-      'El resultado fue un Blow peinado hacia atrás con ondas marcadas, degradado limpio a los lados y la barba esculpida con línea definida. Un acabado prolijo de principio a fin.',
+      'El resultado fue un Blowout peinado hacia atrás con ondas marcadas, degradado limpio a los lados y la barba esculpida con línea definida. Un acabado prolijo de principio a fin.',
     ],
     detalles: ['Peinado hacia atrás', 'Degradado limpio', 'Barba esculpida'],
   },
   {
     id: 'blow-bravs',
-    title: 'Blow',
+    title: 'Blowout',
     category: 'Corte con barba',
     servicioId: 'srv_corte_barba',
     imageUrl: 'galeria/blow-bravs.jpg',
     objectPosition: 'center 22%',
     cliente: { name: 'Bravs', role: 'Productor musical' },
-    resumen: 'Detrás de cada beat también hay imagen: el Blow de uno de los productores importantes del género.',
+    resumen: 'Detrás de cada beat también hay imagen: el Blowout de uno de los productores importantes del género.',
     historia: [
       'Bravs es un productor musical importante del género, de los que están detrás de los beats que suenan. Pero detrás de los beats también hay imagen.',
-      'Para él hicimos un Blow con trenzas, degradado marcado a los lados y barba perfilada. Un look con carácter, trabajado con la misma precisión que se le exige a una buena mezcla.',
+      'Para él hicimos un Blowout con trenzas, degradado marcado a los lados y barba perfilada. Un look con carácter, trabajado con la misma precisión que se le exige a una buena mezcla.',
     ],
     detalles: ['Trenzas', 'Degradado marcado', 'Barba perfilada'],
   },
   {
     id: 'blow-corte',
-    title: 'Blow',
+    title: 'Blowout',
     category: 'Corte',
     servicioId: 'srv_corte',
     imageUrl: 'galeria/blow-corte.jpg',
     objectPosition: 'center 28%',
-    resumen: 'Blow en su versión más limpia: degradado a los lados y textura arriba.',
+    resumen: 'Blowout en su versión más limpia: degradado a los lados y textura arriba.',
     historia: [
-      'El Blow no es solo para los nombres grandes. También lo hacemos en su versión más limpia y fresca, con degradado a los lados y textura peinada en la parte de arriba.',
+      'El Blowout no es solo para los nombres grandes. También lo hacemos en su versión más limpia y fresca, con degradado a los lados y textura peinada en la parte de arriba.',
       'Mismo estándar de la casa: tiempo dedicado a cada corte, sin afanes y con el acabado que se nota apenas sales por la puerta.',
     ],
     detalles: ['Degradado', 'Textura arriba', 'Acabado limpio'],
   },
   {
     id: 'blow-barba',
-    title: 'Blow',
+    title: 'Blowout',
     category: 'Corte con barba',
     servicioId: 'srv_corte_barba',
     imageUrl: 'galeria/blow-barba.jpg',
     objectPosition: 'center 20%',
     resumen: 'Degradado limpio, cabello recogido y barba full perfilada.',
     historia: [
-      'Un Blow pensado para quien quiere llevar el cabello largo atrás sin descuidar los costados: degradado limpio, cabello recogido y la barba full perfilada con navaja.',
+      'Un Blowout pensado para quien quiere llevar el cabello largo atrás sin descuidar los costados: degradado limpio, cabello recogido y la barba full perfilada con navaja.',
       'Es el tipo de corte donde se nota el detalle: líneas nítidas, volumen bien distribuido y una barba que enmarca el rostro.',
     ],
     detalles: ['Degradado', 'Cabello recogido', 'Barba full perfilada'],
@@ -196,7 +196,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ onSelectService 
             Galería de <span className="text-amber-400">Cortes 24k</span>
           </h2>
           <p className="mt-4 text-sm sm:text-base text-neutral-400">
-            Cada foto es un Blow firmado en nuestra silla: texturas, degradados impecables y líneas nítidas.
+            Cada foto es un Blowout firmado en nuestra silla: texturas, degradados impecables y líneas nítidas.
           </p>
         </div>
 
@@ -219,7 +219,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ onSelectService 
               </h3>
               <p className="mt-2 text-sm sm:text-base text-neutral-300 leading-relaxed">
                 Por la silla de New Concept 24k han pasado artistas y productores de la escena del trap
-                colombiano. Los dos primeros Blow de la galería tienen nombre propio: toca una foto y
+                colombiano. Los dos primeros Blowouts de la galería tienen nombre propio: toca una foto y
                 conoce la historia detrás de cada corte.
               </p>
             </div>
@@ -260,7 +260,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ onSelectService 
                   >
                     <img
                       src={item.imageUrl}
-                      alt={`Blow ${item.category.toLowerCase()}${item.cliente ? ` para ${item.cliente.name}` : ''}`}
+                      alt={`Blowout ${item.category.toLowerCase()}${item.cliente ? ` para ${item.cliente.name}` : ''}`}
                       style={{ objectPosition: item.objectPosition }}
                       className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07] brightness-90 group-hover:brightness-100"
                       loading="lazy"
@@ -371,7 +371,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ onSelectService 
                 >
                   <motion.img
                     src={selected.imageUrl}
-                    alt={`Blow ${selected.category.toLowerCase()}${selected.cliente ? ` para ${selected.cliente.name}` : ''}`}
+                    alt={`Blowout ${selected.category.toLowerCase()}${selected.cliente ? ` para ${selected.cliente.name}` : ''}`}
                     style={{ objectPosition: selected.objectPosition }}
                     className="absolute inset-0 h-full w-full object-cover"
                     initial={{ scale: 1 }}
@@ -478,7 +478,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ onSelectService 
                       className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-5 py-3.5 text-sm font-black uppercase tracking-wide text-neutral-950 shadow-[0_0_30px_-6px_rgba(245,158,11,0.6)] hover:from-amber-300 hover:to-amber-400 transition-colors"
                     >
                       <CalendarCheck className="h-4 w-4" />
-                      Agendar este Blow
+                      Agendar este Blowout
                     </motion.button>
                   </motion.div>
                 </motion.div>
