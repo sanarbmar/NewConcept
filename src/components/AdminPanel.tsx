@@ -95,7 +95,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
   const [filtroBarbero, setFiltroBarbero] = useState<string>('todos');
   const [filtroFecha, setFiltroFecha] = useState<string>('hoy'); // 'hoy' | 'semana' | 'todas' | 'custom'
   const [fechaEspecifica, setFechaEspecifica] = useState<string>(formatDateIso(getBogotaNow()));
-  const [filtroEstado, setFiltroEstado] = useState<string>('todas');
+  const [filtroEstado, setFiltroEstado] = useState<string>('activas'); // 'activas' (sin canceladas) | 'todas' | un estado concreto
   const [busquedaTexto, setBusquedaTexto] = useState<string>('');
 
   // Formulario de Bloqueo
@@ -296,9 +296,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
       }
 
       // Actualizar estado local
+      const citaAfectada = citas.find((item) => item.token_gestion === token);
       setCitas((prev) =>
         prev.map((c) => (c.token_gestion === token ? { ...c, estado: nuevoEstado } : c))
       );
+      if (nuevoEstado === 'cancelada' && filtroEstado === 'activas') {
+        setAgendaFeedback({
+          tipo: 'exito',
+          texto: `Cita${citaAfectada ? ` de ${citaAfectada.cliente_nombre}` : ''} cancelada y horario liberado. La encuentras en "Ver canceladas".`,
+        });
+      }
     } catch (err: any) {
       alert('Error actualizando cita: ' + err.message);
     }
@@ -545,7 +552,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
   const manualFueraDeHorario =
     manualDatosValidos && (manualInicioMin < OPENING_MINUTES || manualFinMin > CLOSING_MINUTES);
 
-  const citasFiltradas = citas.filter((c) => {
+  // Coincidencia con barbero, período y búsqueda (sin mirar el estado)
+  const coincideSinEstado = (c: Cita) => {
     // Filtro por barbero
     if (filtroBarbero !== 'todos' && c.barbero_id !== filtroBarbero) {
       return false;
@@ -562,11 +570,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
       return false;
     }
 
-    // Filtro por estado
-    if (filtroEstado !== 'todas' && c.estado !== filtroEstado) {
-      return false;
-    }
-
     // Búsqueda libre
     if (busquedaTexto.trim()) {
       const q = busquedaTexto.toLowerCase();
@@ -579,7 +582,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
     }
 
     return true;
-  }).sort((a, b) => {
+  };
+
+  // Vista por defecto: oculta las canceladas para que la agenda del barbero quede limpia
+  const pasaFiltroEstado = (c: Cita) => {
+    if (filtroEstado === 'todas') return true;
+    if (filtroEstado === 'activas') return c.estado !== 'cancelada';
+    return c.estado === filtroEstado;
+  };
+
+  const citasFiltradas = citas.filter((c) => coincideSinEstado(c) && pasaFiltroEstado(c)).sort((a, b) => {
     // Agenda de un solo día: de la primera a la última cita. Varios días: el más reciente primero.
     if (filtroFecha === 'hoy' || filtroFecha === 'custom') {
       return timeToMinutes(a.hora_inicio) - timeToMinutes(b.hora_inicio);
@@ -587,6 +599,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
     if (a.fecha !== b.fecha) return a.fecha < b.fecha ? 1 : -1;
     return timeToMinutes(a.hora_inicio) - timeToMinutes(b.hora_inicio);
   });
+
+  // Cuántas canceladas quedan ocultas con los filtros actuales (para avisarle al barbero)
+  const canceladasOcultas =
+    filtroEstado === 'activas'
+      ? citas.filter((c) => c.estado === 'cancelada' && coincideSinEstado(c)).length
+      : 0;
 
   // Métricas para pestaña Reportes
   const totalCitas = citas.length;
@@ -918,7 +936,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                     onChange={(e) => setFiltroEstado(e.target.value)}
                     className="px-3 py-1.5 rounded-lg bg-neutral-950 border border-neutral-700 text-xs font-bold text-white outline-none"
                   >
-                    <option value="todas">Todos los estados</option>
+                    <option value="activas">Activas (sin canceladas)</option>
+                    <option value="todas">Todas, con canceladas</option>
                     <option value="confirmada">Confirmada</option>
                     <option value="completada">Completada</option>
                     <option value="cancelada">Cancelada</option>
@@ -939,6 +958,23 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                 </div>
               </div>
             </div>
+
+            {canceladasOcultas > 0 && (
+              <div className="flex items-center justify-between gap-3 px-4 py-2 rounded-xl bg-neutral-900/60 border border-neutral-800 text-xs text-neutral-400">
+                <span>
+                  {canceladasOcultas === 1
+                    ? '1 cita cancelada oculta'
+                    : `${canceladasOcultas} citas canceladas ocultas`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFiltroEstado('cancelada')}
+                  className="font-bold text-amber-400 hover:text-amber-300 underline underline-offset-2 cursor-pointer"
+                >
+                  Ver canceladas
+                </button>
+              </div>
+            )}
 
             {/* Lista / Grid de Citas */}
             {loadingData ? (
