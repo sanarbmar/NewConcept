@@ -1,9 +1,10 @@
 // Fase 1 — Catálogo y configuración (RF-03, RF-04, RNF-13) — datos hardcodeados en src/lib/firebase.ts
 // Casos: TC-UI-03 y TC-UI-04 (nivel de datos), regresiones Rondas 15, 18 y 21
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { SERVICIOS_BASE, BARBEROS_BASE } from '../../src/lib/firebase';
+import { calculateAvailableSlots } from '../../src/lib/bookingLogic';
 
 const raiz = resolve(__dirname, '../..');
 
@@ -12,15 +13,44 @@ describe('Servicios (sección 1.1 del plan)', () => {
 
   it('TC-UI-03: precios y duraciones que bloquean la agenda', () => {
     expect(SERVICIOS_BASE).toHaveLength(4);
-    expect(porId.srv_corte).toMatchObject({ nombre: 'Corte', precio: 30000, duracion_minutos: 90 });
-    expect(porId.srv_corte_barba).toMatchObject({ nombre: 'Corte con barba', precio: 40000, duracion_minutos: 90 });
+    expect(porId.srv_corte).toMatchObject({ nombre: 'Corte', precio: 30000, duracion_minutos: 60 });
+    expect(porId.srv_corte_barba).toMatchObject({ nombre: 'Corte con barba', precio: 40000, duracion_minutos: 60 });
     expect(porId.srv_marcada).toMatchObject({ nombre: 'Marcada', precio: 20000, duracion_minutos: 20 });
     expect(porId.srv_cejas).toMatchObject({ nombre: 'Cejas', precio: 10000, duracion_minutos: 15 });
   });
 
-  it('Ronda 18: Corte y Corte con barba bloquean 90 min (antes 60/75 y se cruzaban clientes)', () => {
-    expect(porId.srv_corte.duracion_minutos).toBeGreaterThanOrEqual(90);
-    expect(porId.srv_corte_barba.duracion_minutos).toBeGreaterThanOrEqual(90);
+  it('2-dic-2026: Corte y Corte con barba bloquean 60 min, igual que la franja de 1 hora (antes 90 y se perdía una franja por cada cita)', () => {
+    expect(porId.srv_corte.duracion_minutos).toBe(60);
+    expect(porId.srv_corte_barba.duracion_minutos).toBe(60);
+    expect(porId.srv_corte.duracion_label).toBe('60 min');
+    expect(porId.srv_corte_barba.duracion_label).toBe('60 min');
+  });
+
+  describe('con la duración real del catálogo sobre la agenda', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-11-11T09:00:00-05:00')); // miércoles 09:00 Bogotá
+    });
+    afterEach(() => vi.useRealTimers());
+
+    const MANANA = '2026-11-12';
+    const ocupado = (inicio: string, fin: string) => [{ id: 'c1', inicio, fin, tipo: 'cita' as const }];
+
+    it('Corte y Corte con barba: 10 franjas (10:00 … 19:00) con la agenda libre', () => {
+      for (const id of ['srv_corte', 'srv_corte_barba']) {
+        const slots = calculateAvailableSlots(MANANA, porId[id].duracion_minutos, []);
+        expect(slots).toHaveLength(10);
+        expect(slots[0]).toBe('10:00');
+        expect(slots[slots.length - 1]).toBe('19:00');
+      }
+    });
+
+    it('una cita de Corte a las 10:00 solo bloquea esa hora: la siguiente franja es a las 11:00', () => {
+      const slots = calculateAvailableSlots(MANANA, porId.srv_corte.duracion_minutos, ocupado('10:00', '11:00'));
+      expect(slots).not.toContain('10:00');
+      expect(slots).toContain('11:00');
+      expect(slots).toHaveLength(9);
+    });
   });
 
   it('la etiqueta mostrada nunca promete menos tiempo del que se bloquea', () => {

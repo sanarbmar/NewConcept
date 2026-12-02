@@ -52,15 +52,18 @@ describe('Disponibilidad de horas', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('TC-AV-01: Corte (90 min) sin citas → 10:00 … 18:00 (9 franjas), nunca 19:00', () => {
+  it('TC-AV-01: servicio largo de 90 min (p. ej. cita manual) sin citas → 10:00 … 18:00 (9 franjas), nunca 19:00', () => {
     const slots = calculateAvailableSlots(HOY, 90, []);
     expect(slots).toEqual(horas(10, 18));
     expect(slots).toHaveLength(9);
     expect(slots).not.toContain('19:00');
   });
 
-  it('TC-AV-01b: Corte con barba tiene la misma duración (90) y las mismas franjas', () => {
-    expect(calculateAvailableSlots(HOY, 90, [])).toEqual(horas(10, 18));
+  it('TC-AV-01b: Corte y Corte con barba (60 min) sin citas → 10:00 … 19:00 (10 franjas), nunca 20:00', () => {
+    const slots = calculateAvailableSlots(HOY, 60, []);
+    expect(slots).toEqual(horas(10, 19));
+    expect(slots).toHaveLength(10);
+    expect(slots).not.toContain('20:00');
   });
 
   it.each([
@@ -95,7 +98,7 @@ describe('Disponibilidad de horas', () => {
     expect(calculateAvailableSlots(HOY, 90, [])).not.toContain('10:00');
   });
 
-  it('TC-AV-06: a las 18:10 no quedan franjas hoy para Corte (la última, 18:00, ya pasó)', () => {
+  it('TC-AV-06: a las 18:10 no quedan franjas hoy para un servicio de 90 min (la última, 18:00, ya pasó)', () => {
     ahoraBogota(HOY, '18:10');
     expect(calculateAvailableSlots(HOY, 90, [])).toEqual([]);
   });
