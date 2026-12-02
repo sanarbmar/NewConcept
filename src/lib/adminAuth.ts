@@ -21,6 +21,9 @@ export async function checkAdminAuthorization(email?: string | null): Promise<{
   authorized: boolean;
   nombre?: string;
   adminData?: AdminRecord;
+  // true cuando NO se pudo consultar Firestore (red, timeout, etc.). Es distinto de "no autorizado":
+  // quien llama no debe cerrar la sesión por este motivo.
+  errorDeVerificacion?: boolean;
 }> {
   if (!email) {
     return { authorized: false };
@@ -45,6 +48,6 @@ export async function checkAdminAuthorization(email?: string | null): Promise<{
     return { authorized: false };
   } catch (error) {
     console.error('Error verificando credenciales de administrador en Firestore:', error);
-    return { authorized: false };
+    return { authorized: false, errorDeVerificacion: true };
   }
 }

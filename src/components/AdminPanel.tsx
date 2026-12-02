@@ -82,6 +82,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
   // Estado Login Google
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
+  // La sesión de Google sigue abierta pero no se pudo confirmar que sea admin (falla de red): se ofrece "Reintentar"
+  const [verificacionFallida, setVerificacionFallida] = useState(false);
+  const [reintentando, setReintentando] = useState(false);
 
   // Pestañas del Panel
   const [activeTab, setActiveTab] = useState<'agenda' | 'bloqueos' | 'reportes'>('agenda');
@@ -129,15 +132,31 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
 
   // Escuchar estado de autenticación y verificar en Firestore si existe en la colección 'admins' con activo == true
   useEffect(() => {
+    let desmontado = false;
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
         setAuthChecking(true);
-        const { authorized, nombre } = await checkAdminAuthorization(currentUser.email);
+        let resultado = await checkAdminAuthorization(currentUser.email);
+        // Un fallo de red o de Firestore no es lo mismo que "no autorizado": se reintenta sin cerrar la sesión
+        for (const esperaMs of [1500, 3000]) {
+          if (!resultado.errorDeVerificacion || desmontado) break;
+          await new Promise((r) => setTimeout(r, esperaMs));
+          resultado = await checkAdminAuthorization(currentUser.email);
+        }
+        if (desmontado) return;
+        const { authorized, nombre } = resultado;
         if (authorized) {
           setUser(currentUser);
           setAdminNombre(nombre || '');
           setLoginError('');
+          setVerificacionFallida(false);
+        } else if (resultado.errorDeVerificacion) {
+          // No se pudo verificar: la sesión de Google se conserva y se muestra "Reintentar"
+          setUser(null);
+          setAdminNombre('');
+          setVerificacionFallida(true);
         } else {
+          setVerificacionFallida(false);
           // Si el usuario no está en la colección admins con activo == true, revocar sesión inmediatamente
           await signOut(auth);
           setUser(null);
@@ -152,7 +171,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
       }
       setAuthChecking(false);
     });
-    return () => unsubscribe();
+    return () => {
+      desmontado = true;
+      unsubscribe();
+    };
   }, []);
 
   // Cargar citas y bloqueos cuando esté autenticado y autorizado
@@ -232,7 +254,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
       const signedUser = result.user;
 
       // Consulta en Firestore si existe admins/{email} y activo es true
-      const { authorized, nombre } = await checkAdminAuthorization(signedUser.email);
+      const resultado = await checkAdminAuthorization(signedUser.email);
+      if (resultado.errorDeVerificacion) {
+        setVerificacionFallida(true);
+        return;
+      }
+      const { authorized, nombre } = resultado;
 
       if (!authorized) {
         await signOut(auth);
@@ -260,6 +287,30 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
     } finally {
       setLoggingIn(false);
     }
+  };
+
+  // Reintentar la verificación de admin sin volver a pedir la cuenta de Google
+  const handleReintentarVerificacion = async () => {
+    const actual = auth.currentUser;
+    if (!actual) {
+      setVerificacionFallida(false);
+      return;
+    }
+    setReintentando(true);
+    const r = await checkAdminAuthorization(actual.email);
+    if (r.authorized) {
+      setUser(actual);
+      setAdminNombre(r.nombre || '');
+      setLoginError('');
+      setVerificacionFallida(false);
+    } else if (!r.errorDeVerificacion) {
+      await signOut(auth);
+      setVerificacionFallida(false);
+      setLoginError(
+        `Acceso denegado: El correo "${actual.email || 'desconocido'}" no pertenece a la colección de administradores activos de New Concept 24k.`
+      );
+    }
+    setReintentando(false);
   };
 
   // Cerrar sesión
@@ -664,6 +715,25 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                 Inicia sesión con tu cuenta de Google autorizada. El acceso está protegido dinámicamente mediante la colección <code>admins</code> de Firestore y validado con reglas de seguridad estrictas.
               </p>
             </div>
+
+            {verificacionFallida && (
+              <div className="p-4 rounded-xl bg-amber-950/30 border border-amber-800/70 text-amber-200 text-xs space-y-3">
+                <div className="space-y-1">
+                  <p className="font-bold text-amber-300 uppercase tracking-wide text-[11px]">No pudimos verificar tu cuenta</p>
+                  <p className="leading-normal">
+                    Parece un problema de conexión. Tu sesión sigue iniciada: toca “Reintentar” cuando tengas internet.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleReintentarVerificacion}
+                  disabled={reintentando}
+                  className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-neutral-950 font-black text-xs uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  {reintentando ? 'Verificando…' : 'Reintentar'}
+                </button>
+              </div>
+            )}
 
             {loginError && (
               <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-800/80 text-rose-200 text-xs flex gap-3 items-start animate-fade-in">
